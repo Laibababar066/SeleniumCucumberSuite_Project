@@ -1,0 +1,51 @@
+# Build artifacts
+target/
+build/
+out/
+bin/
+*.class
+*.jar
+*.war
+*.ear
+
+# Dependency directories
+.m2/
+.gradle/
+
+# IDE files
+.idea/
+*.iml
+*.ipr
+*.iws
+.classpath
+.project
+.settings/
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Test reports
+test-output/
+test-results/
+cucumber-reports/
+allure-results/
+
+# Environment files
+.env
+*.properties
+*.yml
+
+# Temporary files
+temp/
+tmp/
+
+# System files
+*.swp
+*.swo
+*~
