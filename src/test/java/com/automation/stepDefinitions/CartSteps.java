@@ -13,32 +13,16 @@ public class CartSteps {
 
     @Given("User has added a product to cart")
     public void user_has_added_a_product_to_cart() {
-        // This should be called from ShoppingSteps or ProductSteps
-        System.out.println("Assuming product is already in cart");
+        // Make sure a product is actually added to cart for scenarios that depend on it
+        org.openqa.selenium.WebDriver driver = com.automation.driver.DriverManager.getDriver();
+        com.automation.pages.ProductsPage productsPage = new com.automation.pages.ProductsPage(driver);
+        // add the first product to cart so the tests can proceed
+        productsPage.addFirstProductToCart();
+        cartPage = new CartPage(driver);
     }
 
-    @Given("User has items in cart")
-    public void user_has_items_in_cart() {
-        // This should be called from ShoppingSteps or ProductSteps
-        System.out.println("Assuming items are already in cart");
-    }
 
-    @When("User opens the cart")
-    public void user_opens_the_cart() {
-        // CartPage should be initialized elsewhere
-        if (cartPage == null) {
-            System.out.println("CartPage not initialized");
-        } else {
-            cartPage.openCart();
-        }
-    }
 
-    @Then("Cart should be empty")
-    public void cart_should_be_empty() {
-        if (cartPage != null) {
-            Assert.assertTrue(cartPage.isEmpty(), "Cart should be empty");
-        }
-    }
 
     @Then("Cart badge should show {string}")
     public void cart_badge_should_show(String expectedCount) {
@@ -49,12 +33,6 @@ public class CartSteps {
         }
     }
 
-    @When("User continues shopping")
-    public void user_continues_shopping() {
-        if (cartPage != null) {
-            cartPage.continueShopping();
-        }
-    }
 
     @Then("User should return to products page")
     public void user_should_return_to_products_page() {
@@ -62,10 +40,8 @@ public class CartSteps {
         System.out.println("Should return to products page");
     }
 
-    @When("User proceeds to checkout")
-    public void user_proceeds_to_checkout() {
-        if (cartPage != null) {
-            cartPage.proceedToCheckout();
-        }
-    }
+    // The cart-related step implementations that interact with the UI are
+    // provided in ShoppingSteps (which has full driver/page setup). To avoid
+    // duplicate Cucumber step definitions we leave CartSteps with only
+    // helper/unique steps and delegate UI interactions to ShoppingSteps.
 }

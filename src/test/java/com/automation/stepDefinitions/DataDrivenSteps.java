@@ -22,11 +22,21 @@ public class DataDrivenSteps {
 
     @Then("Login result should be {string}")
     public void login_result_should_be(String expectedResult) {
+        // Use the thread-local driver — previous steps may have used a different step class instance
         if (expectedResult.equals("success")) {
+            if (driver == null) {
+                driver = DriverManager.getDriver();
+            }
             productsPage = new ProductsPage(driver);
             Assert.assertTrue(productsPage.isProductsPageDisplayed(),
                     "Login should have succeeded");
         } else {
+            if (driver == null) {
+                driver = DriverManager.getDriver();
+            }
+            if (loginPage == null) {
+                loginPage = new LoginPage(driver);
+            }
             String error = loginPage.getErrorMessage();
             Assert.assertFalse(error.isEmpty(), "Error message should be displayed");
         }

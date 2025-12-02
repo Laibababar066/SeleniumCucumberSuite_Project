@@ -30,38 +30,47 @@ public class ShoppingSteps {
                 "Login failed for user: " + username);
     }
 
-    @When("User adds {string} to cart")
-    public void user_adds_to_cart(String productName) {
-        productsPage.addFirstProductToCart();
-        System.out.println("Added product to cart: " + productName);
-    }
 
-    @Then("Cart should show {int} item\\(s\\)")
-    public void cart_should_show_items(int expectedCount) {
-        cartPage = new CartPage(driver);
-        cartPage.openCart();
-        int actualCount = cartPage.getItemCount();
-        Assert.assertEquals(actualCount, expectedCount,
-                "Expected " + expectedCount + " items in cart, but found " + actualCount);
-    }
+    // Product-specific add-to-cart & cart-count checks are implemented in ProductSteps
+    // to avoid duplicate step definitions across step definition classes.
 
     @Given("User has {string} in cart")
     public void user_has_in_cart(String productName) {
-        user_adds_to_cart(productName);
+        // Ensure productsPage is available (set during login) and add an item to cart
+        if (productsPage == null) {
+            driver = DriverManager.getDriver();
+            productsPage = new ProductsPage(driver);
+        }
+        productsPage.addToCartByName(productName);
     }
 
     @When("User removes {string} from cart")
     public void user_removes_from_cart(String productName) {
         cartPage = new CartPage(driver);
         cartPage.openCart();
-        cartPage.removeFirstItem();
+        // attempt to remove the named product (more reliable than blindly removing first)
+        cartPage.removeItem(productName);
     }
 
     @Then("Cart should be empty")
     public void cart_should_be_empty() {
         cartPage = new CartPage(driver);
         cartPage.openCart();
-        Assert.assertTrue(cartPage.isEmpty(), "Cart should be empty");
+        // wait up to 3 seconds for the cart to become empty (removal can be async)
+        int attempts = 0;
+        while (attempts < 6) {
+            try { Thread.sleep(500); } catch (InterruptedException e) {}
+            if (cartPage.isEmpty()) break;
+            attempts++;
+        }
+        // fallback: check badge too
+        boolean empty = cartPage.isEmpty();
+        if (!empty) {
+            String badge = cartPage.getCartBadgeCount();
+            try { empty = Integer.parseInt(badge) == 0; } catch (Exception ignored) {}
+        }
+
+        Assert.assertTrue(empty, "Cart should be empty");
     }
 
     @Given("User has items in cart")
@@ -92,6 +101,9 @@ public class ShoppingSteps {
 
     @And("User proceeds to checkout")
     public void user_proceeds_to_checkout() {
+        if (cartPage == null) {
+            cartPage = new CartPage(driver);
+        }
         cartPage.proceedToCheckout();
     }
 
