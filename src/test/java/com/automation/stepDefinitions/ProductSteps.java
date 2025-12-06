@@ -45,8 +45,7 @@ public class ProductSteps {
         java.util.List<org.openqa.selenium.WebElement> items = driver.findElements(org.openqa.selenium.By.className("inventory_item"));
         for (int i = 0; i < count && i < items.size(); i++) {
             try {
-                org.openqa.selenium.WebElement addBtn = items.get(i).findElement(org.openqa.selenium.By.cssSelector("button.btn_inventory"));
-                try { addBtn.click(); } catch (Exception e) { productsPage.addFirstProductToCart(); }
+                productsPage.addProductToCartByIndex(i);
             } catch (Exception e) {
                 // fallback to adding the first product
                 productsPage.addFirstProductToCart();
@@ -61,8 +60,11 @@ public class ProductSteps {
             driver = DriverManager.getDriver();
             productsPage = new ProductsPage(driver);
         }
-        productsPage.addToCartByName(productName);
-        System.out.println("Added product to cart: " + productName);
+        boolean added = productsPage.addToCartByName(productName);
+        if (!added) {
+            System.out.println("Failed to add by name, falling back to adding first product: " + productName);
+            productsPage.addFirstProductToCart();
+        }
     }
 
     @Then("Cart should show {int} item\\(s\\)")
@@ -100,7 +102,7 @@ public class ProductSteps {
         cartPage.openCart();
         cartPage.removeFirstItem();
         // give UI a moment to update and ensure item is removed
-        try { Thread.sleep(400); } catch (InterruptedException e) { }
+        try { Thread.sleep(1000); } catch (InterruptedException e) { }
     }
 
     @When("User sorts products by {string}")

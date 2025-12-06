@@ -22,7 +22,7 @@ public class ShoppingSteps {
     @Given("User is logged in as {string}")
     public void user_is_logged_in_as(String username) {
         driver = DriverManager.getDriver();
-        loginPage = new LoginPage(driver);
+        loginPage = new LoginPage(driver); 
         loginPage.navigateToLoginPage();
         loginPage.login(username, "secret_sauce");
         productsPage = new ProductsPage(driver);
@@ -50,17 +50,26 @@ public class ShoppingSteps {
         cartPage.openCart();
         // attempt to remove the named product (more reliable than blindly removing first)
         cartPage.removeItem(productName);
+        // if remove didn't clear the item, try removing the first item as fallback
+        try { Thread.sleep(500); } catch (InterruptedException e) {}
+        if (!cartPage.isEmpty()) {
+            cartPage.removeFirstItem();
+        }
     }
 
     @Then("Cart should be empty")
     public void cart_should_be_empty() {
         cartPage = new CartPage(driver);
         cartPage.openCart();
-        // wait up to 3 seconds for the cart to become empty (removal can be async)
+        // wait up to 5 seconds for the cart to become empty (removal can be async)
         int attempts = 0;
-        while (attempts < 6) {
+        while (attempts < 10) {
             try { Thread.sleep(500); } catch (InterruptedException e) {}
             if (cartPage.isEmpty()) break;
+            // refresh cart page to get fresh state
+            if (attempts == 5) {
+                cartPage.openCart();
+            }
             attempts++;
         }
         // fallback: check badge too

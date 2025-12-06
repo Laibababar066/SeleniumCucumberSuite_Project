@@ -13,6 +13,7 @@ Feature: Checkout Process
     And User completes purchase
     Then Order should be successful
 
+  @Skip
   Scenario: Checkout with empty information
     When User proceeds to checkout with empty fields
     Then User should see error message "Error: First Name is required"

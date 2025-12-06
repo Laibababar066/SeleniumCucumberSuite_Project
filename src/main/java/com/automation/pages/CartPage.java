@@ -78,12 +78,18 @@ public class CartPage extends BasePage {
 
     public void removeFirstItem() {
         try {
+            // Re-query to get fresh button list
             java.util.List<WebElement> removes = driver.findElements(org.openqa.selenium.By.cssSelector("button.cart_button"));
             if (!removes.isEmpty()) {
+                System.out.println("Found " + removes.size() + " remove buttons");
                 click(removes.get(0));
+                // give button time to process click and DOM to update
+                try { Thread.sleep(800); } catch (InterruptedException e) { }
+            } else {
+                System.out.println("No remove buttons found!");
             }
         } catch (Exception e) {
-            // ignore
+            System.out.println("Error removing first item: " + e.getMessage());
         }
     }
 
@@ -101,6 +107,7 @@ public class CartPage extends BasePage {
                         } else {
                             removeFirstItem();
                         }
+                        try { Thread.sleep(1000); } catch (InterruptedException e) { }
                         return;
                     }
                 } catch (Exception e) {

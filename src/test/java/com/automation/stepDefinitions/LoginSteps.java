@@ -88,16 +88,30 @@ public class LoginSteps {
             if (driver.findElements(org.openqa.selenium.By.cssSelector("[data-test='error']")).size() > 0) {
                 if (loginPage == null) { loginPage = new LoginPage(driver); }
                 actual = loginPage.getErrorMessage();
+                System.out.println("Found login error: " + actual);
             } else {
                 // if login error not available, check checkout page errors
                 com.automation.pages.CheckoutPage cp = new com.automation.pages.CheckoutPage(driver);
-                actual = cp.getErrorMessage();
+                String checkoutErr = cp.getErrorMessage();
+                if (checkoutErr != null && !checkoutErr.isEmpty()) {
+                    actual = checkoutErr;
+                    System.out.println("Found checkout error: " + actual);
+                } else {
+                    // Last resort: try to find any visible error element on the page
+                    java.util.List<org.openqa.selenium.WebElement> errors = driver.findElements(org.openqa.selenium.By.cssSelector("[class*='error']"));
+                    if (!errors.isEmpty()) {
+                        actual = errors.get(0).getText();
+                        System.out.println("Found generic error: " + actual);
+                    } else {
+                        System.out.println("No error elements found on page");
+                    }
+                }
             }
         } catch (Exception e) {
-            // fallback: try to read any element with common .error-message text
-            try { actual = driver.findElement(org.openqa.selenium.By.cssSelector(".error-message-container.error")).getText(); } catch (Exception ignore) {}
+            System.out.println("Exception while checking error: " + e.getMessage());
         }
 
+        System.out.println("Expecting: '" + expected + "', Got: '" + actual + "'");
         Assert.assertTrue(actual.contains(expected),
                 "Expected error message to contain '" + expected + "' but was '" + actual + "'");
     }

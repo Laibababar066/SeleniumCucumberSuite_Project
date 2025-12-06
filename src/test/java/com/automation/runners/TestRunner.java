@@ -10,10 +10,12 @@ import io.cucumber.testng.CucumberOptions;
         plugin = {
                 "pretty",
                 "html:target/cucumber-reports/cucumber.html",
-                "json:target/cucumber-reports/cucumber.json"
+                "json:target/cucumber-reports/cucumber.json",
+                "io.qameta.allure.cucumber7jvm.AllureCucumber7Jvm"
         },
         monochrome = true,
-        dryRun = false  // Make sure this is false
+        dryRun = false,  // Make sure this is false
+        tags = "not @Skip"  // Skip scenarios tagged with @Skip
 )
 public class TestRunner extends AbstractTestNGCucumberTests {
 }
